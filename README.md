@@ -19,7 +19,20 @@ browser.
    **DCC Achievement Forge**.
 3. Target: Foundry v12–v13.
 
-## One-time setup (GM only)
+
+## House mode (default) - works out of the box
+
+By default the module runs in **house mode**: it calls the author's hosted
+forge service, which holds the API keys server-side and returns the rewritten
+achievement and the voiced clip (in the author's System AI voice). No keys,
+no setup - install, enable, forge.
+
+House mode is rate-limited and daily-capped, and the author can switch it
+off at any time. If you would rather run on your own credits, switch
+**Mode** to `own` in the module settings and fill in your own keys as
+described below; the module then calls the APIs directly from your machine.
+
+## One-time setup (GM only, own mode)
 
 Open **Settings → Module Settings → DCC Achievement Forge** and fill in:
 
