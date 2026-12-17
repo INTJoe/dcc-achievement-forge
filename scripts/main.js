@@ -50,6 +50,24 @@ Hooks.once("init", () => {
     default: "eleven_v3",
     hint: "eleven_v3 supports the bracketed audio tags the rewrite may add."
   });
+  game.settings.register(MODULE_ID, "forgeMode", {
+    ...base,
+    name: "Mode: house or own",
+    default: "house",
+    hint: "\"house\" (default) uses the author's hosted service - no keys needed, works out of the box. \"own\" calls the APIs directly with the keys above."
+  });
+  game.settings.register(MODULE_ID, "houseEndpoint", {
+    ...base,
+    name: "House Service Endpoint",
+    default: "https://dcc.thebinaryworlds.com/forge-api/forge",
+    hint: "Only used in house mode."
+  });
+  game.settings.register(MODULE_ID, "houseToken", {
+    ...base,
+    name: "House Service Token",
+    default: "af997e42c4729034",
+    hint: "Turnstile token for the house service. It ships with the module; it is not a secret."
+  });
 });
 
 /* ----------------------------------- LLM ------------------------------------- */
@@ -239,13 +257,40 @@ Hooks.on("renderChatMessage", (message, html) => bindCardButtons(message, html))
 
 /* --------------------------------- workflow ---------------------------------- */
 
+async function houseForge(promptText) {
+  const resp = await fetch(setting("houseEndpoint"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Forge-Token": setting("houseToken") || ""
+    },
+    body: JSON.stringify({ prompt: promptText })
+  });
+  const out = await resp.json().catch(() => null);
+  if (!resp.ok || !out?.ok) {
+    throw new Error("House service: " + (out?.error || ("HTTP " + resp.status)));
+  }
+  let audio = null;
+  if (out.audioBase64) {
+    const bytes = Uint8Array.from(atob(out.audioBase64), ch => ch.charCodeAt(0));
+    audio = await saveClip(new Blob([bytes], { type: "audio/mpeg" }), out.title);
+  }
+  return { crawler: out.crawler, title: out.title, announcement: out.announcement, audio };
+}
+
 async function forge(promptText) {
-  if (!setting("anthropicApiKey") || !setting("elevenLabsApiKey")) {
+  const mode = setting("forgeMode") || "house";
+  if (mode !== "house" && (!setting("anthropicApiKey") || !setting("elevenLabsApiKey"))) {
     ui.notifications.error(game.i18n.localize("DCCFORGE.NoKeys"));
     return;
   }
   const note = ui.notifications.info(game.i18n.localize("DCCFORGE.Working"), { permanent: true });
   try {
+    if (mode === "house") {
+      const data = await houseForge(promptText);
+      await makeDraftCard(data);
+      return;
+    }
     const data = await rewriteWithLLM(promptText);
     let audio = null;
     try {
