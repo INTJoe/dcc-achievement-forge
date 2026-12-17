@@ -1,0 +1,58 @@
+# DCC Achievement Forge — Foundry VTT module
+
+Type what happened at the table. The LLM rewrites it as a System AI
+achievement, ElevenLabs voices it, and you get a private draft card in chat:
+**Play** the clip, **Post to Chat** for the whole table, or **Give to
+Crawler** to record it on that crawler's actor (matched by the name in your
+prompt) and post it.
+
+Standalone: it never talks to the Crawler Terminal or any website. The only
+calls it makes are to the Anthropic and ElevenLabs APIs, from the GM's own
+browser.
+
+## Install
+
+1. Unzip `dcc-achievement-forge.zip` into your Foundry `Data/modules/` folder
+   (or copy the `dcc-achievement-forge` folder there). The folder name must
+   stay `dcc-achievement-forge`.
+2. Restart Foundry, open your world, go to **Manage Modules**, and enable
+   **DCC Achievement Forge**.
+3. Target: Foundry v12–v13.
+
+## One-time setup (GM only)
+
+Open **Settings → Module Settings → DCC Achievement Forge** and fill in:
+
+- **Anthropic API Key** — your own key. It is a client-scoped setting: it is
+  stored only in your browser profile on your machine, never in the world
+  data and never shown to players.
+- **LLM Model** — defaults to `claude-sonnet-4-5`; any current Anthropic
+  model id works.
+- **ElevenLabs API Key** — same deal, client-scoped, your machine only.
+- **ElevenLabs Voice ID** — defaults to the System AI — DCC voice
+  (`Py1NW0mwPAcnnaNJ09wG`).
+- **ElevenLabs Model** — defaults to `eleven_v3`.
+
+Nothing is sent anywhere until you forge an achievement. Each forge costs a
+small amount of Anthropic credit (one short rewrite) and ElevenLabs credit
+(one short announcement).
+
+## Use
+
+- Click the **Achievement Forge** trophy button above the chat input, or the
+  trophy tool in the token scene controls. GMs only.
+- Or make a script macro containing:
+  `game.modules.get('dcc-achievement-forge').api.open()`
+- Write the prompt with the crawler's name in it, e.g.
+  *"Steve Dave killed the barfly with a thrown chair."*
+- The draft card appears whispered to you. Check the wording and play the
+  clip; then Post it or Give it. If the name matches one of your actors, Give
+  also stores the achievement on that actor under the module's flags
+  (`dcc-achievement-forge.achievements`), where other tooling can read it.
+
+## Clips
+
+Voiced clips are uploaded into your world data under
+`dcc-achievement-forge/audio/` so posted cards keep working after a reload.
+If the upload is unavailable, the clip falls back to a session-only link and
+the card still posts (the play button works until the session ends).
