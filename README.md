@@ -1,5 +1,7 @@
 # DCC Achievement Forge — Foundry VTT module
 
+![Crawler Terminal logo](logo.png)
+
 Type what happened at the table. The LLM rewrites it as a System AI
 achievement, ElevenLabs voices it, and you get a private draft card in chat:
 **Play** the clip, **Post to Chat** for the whole table, or **Give to
