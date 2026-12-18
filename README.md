@@ -39,7 +39,7 @@ Open **Settings → Module Settings → DCC Achievement Forge** and fill in:
 - **Anthropic API Key** — your own key. It is a client-scoped setting: it is
   stored only in your browser profile on your machine, never in the world
   data and never shown to players.
-- **LLM Model** — defaults to `claude-sonnet-4-5`; any current Anthropic
+- **LLM Model** — defaults to `claude-sonnet-5`; any current Anthropic
   model id works.
 - **ElevenLabs API Key** — same deal, client-scoped, your machine only.
 - **ElevenLabs Voice ID** — defaults to the System AI — DCC voice
