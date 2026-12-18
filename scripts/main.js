@@ -198,12 +198,13 @@ function cardHTML(data, { draft = false } = {}) {
   }
   return '' +
     '<div class="dcc-forge-card">' +
-      '<div class="dcc-forge-kicker">Achievement Unlocked</div>' +
+      '<div class="dcc-forge-kicker">New Achievement!</div>' +
       '<h3 class="dcc-forge-title">' + esc(data.title) + "</h3>" +
       (data.crawler ? '<div class="dcc-forge-crawler">' + esc(data.crawler) + "</div>" : "") +
       '<div class="dcc-forge-text">' + esc(stripTags(data.announcement)) + "</div>" +
       (draft ? '<div class="dcc-forge-draft">' + game.i18n.localize("DCCFORGE.Draft") + "</div>" : "") +
       (buttons.length ? '<div class="dcc-forge-buttons">' + buttons.join("") + "</div>" : "") +
+      '<div class="dcc-forge-footer"><a href="https://dcc.thebinaryworlds.com" target="_blank" rel="noopener">Crawler Terminal &mdash; home of the World Dungeon</a></div>' +
     "</div>";
 }
 
