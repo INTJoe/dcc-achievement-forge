@@ -159,12 +159,28 @@ async function saveClip(blob, title) {
   try {
     const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
     const dir = MODULE_ID + "/audio";
-    try { await FP.createDirectory("data", dir); } catch (e) { /* already exists */ }
+    // Create the folder one level at a time: a single nested create fails on
+    // servers where the parent folder does not exist yet (seen on v13).
+    let cur = "";
+    for (const part of dir.split("/")) {
+      cur = cur ? cur + "/" + part : part;
+      try { await FP.createDirectory("data", cur); } catch (e) { /* already exists */ }
+    }
     const file = new File([blob], filename, { type: "audio/mpeg" });
     const uploaded = await FP.upload("data", dir, file, {});
-    return uploaded?.path || (dir + "/" + filename);
+    const path = uploaded?.path || (dir + "/" + filename);
+    // Verify the file is really there - an upload can report a path for a
+    // file that never landed, which then 404s in the card.
+    let landed = false;
+    try {
+      const listing = await FP.browse("data", dir);
+      landed = (listing?.files || []).some(f => f.endsWith("/" + filename) || f === path);
+    } catch (e) { /* browse unavailable - trust the upload */ landed = true; }
+    if (!landed) throw new Error("upload reported success but the file is not in " + dir);
+    return path;
   } catch (e) {
     console.warn(MODULE_ID + " | clip upload failed, using session URL", e);
+    ui.notifications.warn("The clip could not be saved into the world folder - it will play for this session only.");
     return URL.createObjectURL(blob);
   }
 }
@@ -207,6 +223,10 @@ async function makeDraftCard(data) {
   });
 }
 
+async function safeDelete(message) {
+  try { await message.delete(); } catch (e) { /* already gone - not an error */ }
+}
+
 async function giveToCrawler(data, message) {
   const name = (data.crawler || "").toLowerCase();
   const actor = name
@@ -222,7 +242,7 @@ async function giveToCrawler(data, message) {
     ui.notifications.warn("No actor named \"" + (data.crawler || "?") + "\" found - posting the card only. The card names them.");
   }
   await postPublicCard(data);
-  await message.delete();
+  await safeDelete(message);
 }
 
 function bindCardButtons(message, element) {
@@ -233,6 +253,8 @@ function bindCardButtons(message, element) {
   root.querySelectorAll("[data-dccforge]").forEach(btn => {
     btn.addEventListener("click", async (ev) => {
       ev.preventDefault();
+      if (btn.disabled) return;
+      btn.disabled = true;
       const action = btn.dataset.dccforge;
       try {
         if (action === "play" && data.audio) {
@@ -240,7 +262,7 @@ function bindCardButtons(message, element) {
           AH.play({ src: data.audio }, true);
         } else if (action === "post") {
           await postPublicCard(data);
-          await message.delete();
+          await safeDelete(message);
         } else if (action === "give") {
           await giveToCrawler(data, message);
         }
@@ -379,10 +401,10 @@ Hooks.on("getSceneControlButtons", (controls) => {
     name: "dcc-achievement-forge",
     title: game.i18n.localize("DCCFORGE.Title"),
     icon: "fas fa-trophy",
-    button: true,
-    onClick: () => openForgeDialog(),
-    onChange: () => openForgeDialog()
+    button: true
   };
+  if (foundry.utils.isNewerVersion(game.version, "12.999")) tool.onChange = () => openForgeDialog();
+  else tool.onClick = () => openForgeDialog();
   try {
     if (Array.isArray(controls)) {
       const token = controls.find(c => c.name === "token") || controls[0];
