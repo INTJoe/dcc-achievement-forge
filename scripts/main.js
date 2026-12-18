@@ -79,6 +79,7 @@ const SYSTEM_PROMPT = [
   "- Extract the crawler's name from the prompt exactly as written. If several crawlers are named, use the one who performed the main action.",
   "- Title: short, punchy, game-show style, ending with an exclamation mark (e.g. \"Iron Curtain!\").",
   "- Announcement: 2-4 sentences, second person addressed to the crawler, dramatic and a little smug, suitable for text-to-speech. You may add up to two ElevenLabs v3 audio tags in square brackets (e.g. [excited], [dramatic]) inside the announcement.",
+  "- Do not begin the announcement with 'New achievement' and do not add a reward line at the end; that framing is added when the clip is voiced.",
   "- If the announcement would contain the word OSHA, write it as OH-shuh (that is how it is pronounced).",
   "- Never invent dice results, damage numbers, or facts the prompt did not state.",
   "Respond with ONLY a JSON object, no other text: {\"crawler\": \"<name>\", \"title\": \"<title>\", \"announcement\": \"<announcement>\"}"
@@ -316,7 +317,7 @@ async function forge(promptText) {
     const data = await rewriteWithLLM(promptText);
     let audio = null;
     try {
-      const blob = await voiceWithElevenLabs(data.announcement);
+      const blob = await voiceWithElevenLabs("New achievement! " + data.title + " " + data.announcement);
       audio = await saveClip(blob, data.title);
     } catch (e) {
       console.error(MODULE_ID + " | voicing failed", e);
