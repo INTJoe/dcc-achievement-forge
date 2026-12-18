@@ -8,7 +8,7 @@
     "minimum": "12",
     "verified": "13"
   },
-  "description": "Type what happened at the table, let the LLM rewrite it as a System AI achievement, voice it with ElevenLabs, and post or award the finished card. Standalone: no website or sync required.",
+  "description": "Prompt an achievement at the table; the LLM rewrites it as a System AI announcement, ElevenLabs voices it, and the GM posts or awards the finished card. Works out of the box via the author's hosted forge service - no API keys needed; bring-your-own-key mode is available in the settings.",
   "download": "https://github.com/INTJoe/dcc-achievement-forge/releases/latest/download/dcc-achievement-forge.zip",
   "esmodules": [
     "scripts/main.js"
@@ -29,5 +29,5 @@
   ],
   "title": "DCC Achievement Forge",
   "url": "https://github.com/INTJoe/dcc-achievement-forge",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
