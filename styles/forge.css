@@ -1,34 +1,64 @@
 .dcc-forge-card {
   border: 2px solid #b8860b;
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: linear-gradient(160deg, #1a1a24 0%, #23202e 100%);
+  outline: 1px solid rgba(255, 217, 104, 0.35);
+  outline-offset: -6px;
+  border-radius: 10px;
+  padding: 14px 14px 12px;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(232, 182, 76, 0.22), rgba(232, 182, 76, 0) 60%),
+    linear-gradient(160deg, #1a1a24 0%, #262133 55%, #1d1a29 100%);
+  box-shadow: 0 0 14px rgba(184, 134, 11, 0.35), inset 0 0 24px rgba(0, 0, 0, 0.45);
   color: #f3e9d2;
   font-family: "Barlow Condensed", "Signika", sans-serif;
+  text-align: center;
 }
 .dcc-forge-card .dcc-forge-kicker {
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   font-size: 11px;
+  font-weight: 700;
   color: #e8b64c;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
+}
+.dcc-forge-card .dcc-forge-kicker::before {
+  font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free", "FontAwesome";
+  content: "\f091";
+  margin-right: 7px;
+}
+.dcc-forge-card .dcc-forge-kicker::after {
+  font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free", "FontAwesome";
+  content: "\f091";
+  margin-left: 7px;
 }
 .dcc-forge-card h3.dcc-forge-title {
-  margin: 0 0 4px 0;
+  margin: 0 0 6px 0;
   color: #ffd968;
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.1;
   border: none;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(255, 217, 104, 0.45), 0 2px 2px rgba(0, 0, 0, 0.6);
 }
 .dcc-forge-card .dcc-forge-crawler {
-  font-size: 15px;
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
   color: #9fd8ff;
-  margin-bottom: 6px;
+  border: 1px solid rgba(159, 216, 255, 0.5);
+  border-radius: 999px;
+  padding: 1px 12px 2px;
+  margin-bottom: 8px;
+  background: rgba(159, 216, 255, 0.08);
 }
 .dcc-forge-card .dcc-forge-text {
   font-size: 14px;
-  line-height: 1.35;
-  margin-bottom: 8px;
+  line-height: 1.4;
+  margin-bottom: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(232, 182, 76, 0.35);
+  text-align: left;
 }
 .dcc-forge-card .dcc-forge-draft {
   font-size: 11px;
@@ -43,16 +73,31 @@
 }
 .dcc-forge-card .dcc-forge-buttons button {
   flex: 1 1 auto;
-  background: #2e2a3d;
+  background: linear-gradient(180deg, #3a3350, #2e2a3d);
   color: #ffd968;
   border: 1px solid #b8860b;
   border-radius: 5px;
-  padding: 4px 8px;
+  padding: 5px 8px;
   cursor: pointer;
   font-size: 13px;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 .dcc-forge-card .dcc-forge-buttons button:hover {
-  background: #453d5c;
+  background: linear-gradient(180deg, #554a73, #453d5c);
+  box-shadow: 0 0 8px rgba(255, 217, 104, 0.4);
+}
+.dcc-forge-card .dcc-forge-footer {
+  margin-top: 9px;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.dcc-forge-card .dcc-forge-footer a {
+  color: #c9a44a;
+  text-decoration: none;
+}
+.dcc-forge-card .dcc-forge-footer a:hover {
+  color: #ffd968;
+  text-decoration: underline;
 }
 .dcc-forge-dialog textarea {
   width: 100%;
