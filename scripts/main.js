@@ -299,7 +299,7 @@ async function houseForge(promptText) {
     const bytes = Uint8Array.from(atob(out.audioBase64), ch => ch.charCodeAt(0));
     audio = await saveClip(new Blob([bytes], { type: "audio/mpeg" }), out.title);
   }
-  return { crawler: out.crawler, title: out.title, announcement: out.announcement, audio };
+  return { crawler: out.crawler, title: out.title, announcement: out.announcement, audio, voicePoolEmpty: !!out.voicePoolEmpty };
 }
 
 async function forge(promptText) {
@@ -313,6 +313,9 @@ async function forge(promptText) {
     if (mode === "house") {
       const data = await houseForge(promptText);
       await makeDraftCard(data);
+      if (data.voicePoolEmpty) {
+        ui.notifications.warn("This achievement was created without a voice clip - the house voice pool has run dry. Consider contributing on Patreon to help support the system: https://www.patreon.com/c/INTJoe");
+      }
       return;
     }
     const data = await rewriteWithLLM(promptText);
