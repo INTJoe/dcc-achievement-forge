@@ -75,6 +75,11 @@ the card still posts (the play button works until the session ends).
 Found a bug, or have a question or an idea? Open an issue on the GitHub
 repo: https://github.com/INTJoe/dcc-achievement-forge/issues
 
+The game this module was built for lives at the Crawler Terminal —
+https://dcc.thebinaryworlds.com — the player companion for the World
+Dungeon, with crawler sheets, loot boxes, session recaps, and the show
+itself.
+
 It helps to include your Foundry version and what you were doing when it
 broke — and, if you can, the console line that mentions
 `dcc-achievement-forge` (press F12, then the Console tab). That line
