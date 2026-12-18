@@ -69,3 +69,16 @@ Voiced clips are uploaded into your world data under
 `dcc-achievement-forge/audio/` so posted cards keep working after a reload.
 If the upload is unavailable, the clip falls back to a session-only link and
 the card still posts (the play button works until the session ends).
+
+## Support
+
+Found a bug, or have a question or an idea? Open an issue on the GitHub
+repo: https://github.com/INTJoe/dcc-achievement-forge/issues
+
+It helps to include your Foundry version and what you were doing when it
+broke — and, if you can, the console line that mentions
+`dcc-achievement-forge` (press F12, then the Console tab). That line
+usually names the problem outright.
+
+Support is best-effort by the author. House mode runs on the author's own
+credits, so it is rate-limited and can be paused if it is abused.
