@@ -30,8 +30,8 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "llmModel", {
     ...base,
     name: "LLM Model",
-    default: "claude-sonnet-4-5",
-    hint: "Any current Anthropic model id. Default: claude-sonnet-4-5."
+    default: "claude-sonnet-5",
+    hint: "Any current Anthropic model id. Default: claude-sonnet-5."
   });
   game.settings.register(MODULE_ID, "elevenLabsApiKey", {
     ...base,
@@ -95,7 +95,7 @@ async function rewriteWithLLM(promptText) {
       "anthropic-dangerous-direct-browser-access": "true"
     },
     body: JSON.stringify({
-      model: setting("llmModel") || "claude-sonnet-4-5",
+      model: setting("llmModel") || "claude-sonnet-5",
       max_tokens: 600,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: promptText }]
