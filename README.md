@@ -9,7 +9,8 @@ Crawler** to record it on that crawler's actor (matched by the name in your
 prompt) and post it.
 
 Standalone: it never talks to the Crawler Terminal or any website. The only
-calls it makes are to the Anthropic and ElevenLabs APIs, from the GM's own
+calls it makes are to your chosen LLM provider (Anthropic, OpenAI, or an
+OpenAI-compatible endpoint) and the ElevenLabs API, from the GM's own
 browser.
 
 ## Install
@@ -49,8 +50,32 @@ Open **Settings → Module Settings → DCC Achievement Forge** and fill in:
 - **ElevenLabs Model** — defaults to `eleven_v3`.
 
 Nothing is sent anywhere until you forge an achievement. Each forge costs a
-small amount of Anthropic credit (one short rewrite) and ElevenLabs credit
+small amount of credit with your chosen LLM provider (one short rewrite) and ElevenLabs credit
 (one short announcement).
+
+## Choosing your own LLM (own-key mode)
+
+Anthropic is the default, but own mode is not locked to it. The
+**Own-Mode LLM Provider** setting in the module settings picks which LLM
+rewrites your prompts:
+
+- **Anthropic (Claude)** — uses your **Anthropic API Key** and the
+  **LLM Model** setting, exactly as described above.
+- **OpenAI** — fill in the **OpenAI API Key** and the **OpenAI Model**
+  (defaults to `gpt-4o`). The module calls OpenAI's chat API directly from
+  your machine.
+- **Custom (OpenAI-compatible endpoint)** — point the module at any server
+  that speaks the OpenAI chat API: a local Ollama or LM Studio, or another
+  hosted provider. Set the **Custom Base URL** to the API base (for a local
+  Ollama that is `http://localhost:11434/v1`); the module appends
+  `/chat/completions` to it. Set **Custom Model** to the model id exactly as
+  that server names it. The **Custom Endpoint API Key** is optional — many
+  local servers need none, so leave it blank unless your endpoint asks for
+  one.
+
+Whichever provider you pick, the rewrite prompt and the achievement it
+produces are the same, and ElevenLabs still does the voicing. House mode is
+unaffected: it always uses the author's hosted service.
 
 ## Use
 
