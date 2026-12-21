@@ -33,6 +33,43 @@ Hooks.once("init", () => {
     default: "claude-sonnet-5",
     hint: "Any current Anthropic model id. Default: claude-sonnet-5."
   });
+  game.settings.register(MODULE_ID, "llmProvider", {
+    ...base,
+    name: "DCCFORGE.LlmProvider",
+    hint: "DCCFORGE.LlmProviderHint",
+    default: "anthropic",
+    choices: {
+      anthropic: "DCCFORGE.ProviderAnthropic",
+      openai: "DCCFORGE.ProviderOpenAI",
+      custom: "DCCFORGE.ProviderCustom"
+    }
+  });
+  game.settings.register(MODULE_ID, "openaiApiKey", {
+    ...base,
+    name: "DCCFORGE.OpenaiApiKey",
+    hint: "DCCFORGE.OpenaiApiKeyHint"
+  });
+  game.settings.register(MODULE_ID, "openaiModel", {
+    ...base,
+    name: "DCCFORGE.OpenaiModel",
+    default: "gpt-4o",
+    hint: "DCCFORGE.OpenaiModelHint"
+  });
+  game.settings.register(MODULE_ID, "customBaseUrl", {
+    ...base,
+    name: "DCCFORGE.CustomBaseUrl",
+    hint: "DCCFORGE.CustomBaseUrlHint"
+  });
+  game.settings.register(MODULE_ID, "customApiKey", {
+    ...base,
+    name: "DCCFORGE.CustomApiKey",
+    hint: "DCCFORGE.CustomApiKeyHint"
+  });
+  game.settings.register(MODULE_ID, "customModel", {
+    ...base,
+    name: "DCCFORGE.CustomModel",
+    hint: "DCCFORGE.CustomModelHint"
+  });
   game.settings.register(MODULE_ID, "elevenLabsApiKey", {
     ...base,
     name: "ElevenLabs API Key (GM only, stays on this machine)",
@@ -85,8 +122,10 @@ const SYSTEM_PROMPT = [
   "Respond with ONLY a JSON object, no other text: {\"crawler\": \"<name>\", \"title\": \"<title>\", \"announcement\": \"<announcement>\"}"
 ].join("\n");
 
-async function rewriteWithLLM(promptText) {
+/** Anthropic Messages API transport - returns the model's raw text reply. */
+async function callAnthropic(promptText) {
   const apiKey = setting("anthropicApiKey");
+  if (!apiKey) throw new Error(game.i18n.localize("DCCFORGE.NoAnthropicKey"));
   const resp = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -107,14 +146,76 @@ async function rewriteWithLLM(promptText) {
     throw new Error("LLM request failed (" + resp.status + "): " + body.slice(0, 300));
   }
   const data = await resp.json();
-  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  return (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+}
+
+/**
+ * OpenAI Chat Completions transport - the same shape also reaches any
+ * OpenAI-compatible endpoint. Returns the model's raw text reply.
+ * jsonMode asks the API for a JSON object response; some local servers
+ * reject that option, so the custom provider leaves it off and relies on
+ * the same prompt wording and JSON extraction as the Anthropic path.
+ */
+async function callChatCompletions(url, apiKey, model, promptText, { jsonMode = false } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (apiKey) headers["Authorization"] = "Bearer " + apiKey;
+  const payload = {
+    model,
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: promptText }
+    ]
+  };
+  if (jsonMode) payload.response_format = { type: "json_object" };
+  const resp = await fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload)
+  });
+  if (!resp.ok) {
+    const body = await resp.text().catch(() => "");
+    throw new Error("LLM request failed (" + resp.status + "): " + body.slice(0, 300));
+  }
+  const data = await resp.json();
+  return data.choices?.[0]?.message?.content || "";
+}
+
+async function rewriteWithLLM(promptText) {
+  const provider = setting("llmProvider") || "anthropic";
+  let text;
+  if (provider === "openai") {
+    const apiKey = setting("openaiApiKey");
+    if (!apiKey) throw new Error(game.i18n.localize("DCCFORGE.NoOpenAIKey"));
+    text = await callChatCompletions(
+      "https://api.openai.com/v1/chat/completions",
+      apiKey,
+      setting("openaiModel") || "gpt-4o",
+      promptText,
+      { jsonMode: true }
+    );
+  } else if (provider === "custom") {
+    const baseUrl = (setting("customBaseUrl") || "").replace(/\/+$/, "");
+    const model = setting("customModel");
+    if (!baseUrl || !model) throw new Error(game.i18n.localize("DCCFORGE.CustomIncomplete"));
+    text = await callChatCompletions(
+      baseUrl + "/chat/completions",
+      setting("customApiKey") || "",
+      model,
+      promptText
+    );
+  } else {
+    text = await callAnthropic(promptText);
+  }
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end < 0) throw new Error("LLM did not return JSON: " + text.slice(0, 200));
   const parsed = JSON.parse(text.slice(start, end + 1));
-  if (!parsed.title || !parsed.announcement) throw new Error("LLM JSON is missing title or announcement.");
+  if (typeof parsed.title !== "string" || !parsed.title.trim() ||
+      typeof parsed.announcement !== "string" || !parsed.announcement.trim()) {
+    throw new Error("LLM JSON is missing title or announcement.");
+  }
   return {
-    crawler: (parsed.crawler || "").trim(),
+    crawler: typeof parsed.crawler === "string" ? parsed.crawler.trim() : "",
     title: parsed.title.trim(),
     announcement: parsed.announcement.trim()
   };
@@ -129,7 +230,7 @@ function stripTags(text) {
 async function voiceWithElevenLabs(spokenText) {
   const apiKey = setting("elevenLabsApiKey");
   const voiceId = setting("elevenLabsVoiceId") || "Py1NW0mwPAcnnaNJ09wG";
-  const resp = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + voiceId, {
+  const resp = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -232,8 +333,12 @@ async function safeDelete(message) {
 async function giveToCrawler(data, message) {
   const name = (data.crawler || "").toLowerCase();
   const actor = name
-    ? game.actors.find(a => a.name.toLowerCase() === name) ||
-      game.actors.find(a => a.name.toLowerCase().includes(name) || name.includes(a.name.toLowerCase()))
+    ? game.actors.find(a => a.name?.toLowerCase() === name) ||
+      game.actors.find(a => {
+        const an = a.name?.toLowerCase();
+        // Skip unnamed actors: "".includes / includes("") would match anything.
+        return !!an && (an.includes(name) || name.includes(an));
+      })
     : null;
   if (actor) {
     const existing = actor.getFlag(MODULE_ID, "achievements") || [];
@@ -250,8 +355,12 @@ async function giveToCrawler(data, message) {
 function bindCardButtons(message, element) {
   const root = element instanceof HTMLElement ? element : element?.[0];
   if (!root) return;
+  // Both renderChatMessage (v12) and renderChatMessageHTML (v13) are hooked;
+  // where both fire for one render, bind only once so clicks can't double-post.
+  if (root.dataset?.dccForgeBound) return;
   const data = message.getFlag(MODULE_ID, FLAG);
   if (!data) return;
+  if (root.dataset) root.dataset.dccForgeBound = "1";
   root.querySelectorAll("[data-dccforge]").forEach(btn => {
     btn.addEventListener("click", async (ev) => {
       ev.preventDefault();
@@ -271,6 +380,10 @@ function bindCardButtons(message, element) {
       } catch (e) {
         console.error(MODULE_ID, e);
         ui.notifications.error(game.i18n.localize("DCCFORGE.Failed") + ": " + e.message);
+        // Let the GM retry a failed Play. Post/Give stay disabled: they may
+        // have partially completed (e.g. the actor flag is written before the
+        // public post), so a blind retry could double-post or double-record.
+        if (action === "play") btn.disabled = false;
       }
     });
   });
@@ -294,17 +407,24 @@ async function houseForge(promptText) {
   if (!resp.ok || !out?.ok) {
     throw new Error("House service: " + (out?.error || ("HTTP " + resp.status)));
   }
+  if (typeof out.title !== "string" || !out.title.trim() ||
+      typeof out.announcement !== "string" || !out.announcement.trim()) {
+    throw new Error("House service returned an incomplete achievement.");
+  }
   let audio = null;
   if (out.audioBase64) {
     const bytes = Uint8Array.from(atob(out.audioBase64), ch => ch.charCodeAt(0));
     audio = await saveClip(new Blob([bytes], { type: "audio/mpeg" }), out.title);
   }
-  return { crawler: out.crawler, title: out.title, announcement: out.announcement, audio, voicePoolEmpty: !!out.voicePoolEmpty };
+  return { crawler: typeof out.crawler === "string" ? out.crawler : "", title: out.title, announcement: out.announcement, audio, voicePoolEmpty: !!out.voicePoolEmpty };
 }
 
 async function forge(promptText) {
   const mode = setting("forgeMode") || "house";
-  if (mode !== "house" && (!setting("anthropicApiKey") || !setting("elevenLabsApiKey"))) {
+  // Own mode always needs the ElevenLabs key for voicing. The LLM key check
+  // depends on the chosen provider, so rewriteWithLLM raises a named error
+  // for whichever setting is missing there.
+  if (mode !== "house" && !setting("elevenLabsApiKey")) {
     ui.notifications.error(game.i18n.localize("DCCFORGE.NoKeys"));
     return;
   }
@@ -337,10 +457,11 @@ async function forge(promptText) {
 }
 
 async function openForgeDialog() {
+  const esc = foundry.utils.escapeHTML;
   const content =
     '<form class="dcc-forge-dialog"><div class="form-group">' +
-    "<label>" + game.i18n.localize("DCCFORGE.PromptLabel") + "</label>" +
-    '<textarea name="prompt" placeholder="' + game.i18n.localize("DCCFORGE.PromptPlaceholder") + '"></textarea>' +
+    '<label for="dcc-forge-prompt">' + esc(game.i18n.localize("DCCFORGE.PromptLabel")) + "</label>" +
+    '<textarea id="dcc-forge-prompt" name="prompt" placeholder="' + esc(game.i18n.localize("DCCFORGE.PromptPlaceholder")) + '"></textarea>' +
     "</div></form>";
 
   const submit = (html) => {
