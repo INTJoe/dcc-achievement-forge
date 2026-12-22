@@ -2,6 +2,11 @@
 
 ![Crawler Terminal logo](logo.png)
 
+## About — in the author's own words
+
+The Dungeon Crawler Carl Achevement Forge was made for the moment something amazing happened at the table that deserves more than a note or forgotten to memory. The Game Master types a short prompt about what happened and the Forge sends it off to the System AI for it to process the details into a achievement right on the spot. After a short time (Based on LLM source) the GM gets a draft card and can send it to the crawler, chat, or play it right there. It works out of the box in house mode with no API keys. In your own-key mode you pick the AI service: Anthropic, OpenAI, or your own compatible endpoint, such as a local model. Example: the prompt "Marcus threw his tire iron straight up through the Headliner's jaw and killed the boss" came back as the voiced achievement "Jaw Dropper!" A quieter moment — "Delia picked the stage-door lock while the band played on" — came back as "Pick of the Litter!"
+
+
 Type what happened at the table. The LLM rewrites it as a System AI
 achievement, ElevenLabs voices it, and you get a private draft card in chat:
 **Play** the clip, **Post to Chat** for the whole table, or **Give to
